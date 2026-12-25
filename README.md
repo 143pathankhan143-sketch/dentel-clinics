@@ -1,6 +1,6 @@
 # SARDA DENTAL CARE
 
-A responsive dental-clinic website for **SARDA DENTAL CARE, Signal Camp, Latur**. Built with React, Vite, local fonts, custom SVG artwork, and an optimized hero photograph.
+A responsive dental-clinic website for **SARDA DENTAL CARE, Signal Camp, Latur**. Built with React 19, TypeScript, Vite, Tailwind CSS v4, GSAP scroll reveals, Lenis smooth scrolling, and locally hosted fonts.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ One-time setting: GitHub repo → **Settings → Pages → Source: GitHub Action
 
 ### Other hosts (Netlify / Vercel / Cloudflare Pages)
 
-Import the repo and use build command `npm run build` with output directory `dist`. Because `vite.config.js` uses `base: './'`, the build works at a domain root or in a sub-folder.
+Import the repo and use build command `npm run build` with output directory `dist`. Because `vite.config.ts` uses `base: './'`, the build works at a domain root or in a sub-folder.
 
 Deploy the contents of **`dist/`** to any static web host. No database, API key, server, environment variables, or paid service is required for the current appointment-request flow. No site has been published to a production domain.
 
@@ -41,7 +41,7 @@ For a clinic-owned domain, set a real canonical URL and absolute social-sharing 
 - Click-to-call, correct WhatsApp destination, Google listing link, and coordinate-based directions.
 - Appointment-request form with name/mobile validation, India Standard Time, a 90-day booking-request horizon, Sunday-only morning/midday windows, expired-window filtering, and a review step.
 - Native, keyboard-accessible dialogs; focus return; Escape support; reduced-motion support; skip link; labelled inputs.
-- Local fonts, a roughly 81 KB WebP hero image, and no analytics or advertising trackers.
+- Local fonts, an optimized 55 KB WebP hero image, and no analytics or advertising trackers.
 
 ## How appointment requests work
 
@@ -83,16 +83,17 @@ No doctor names, qualifications, treatment prices, business revenue, patient tot
 
 ## Edit content
 
-- `src/data/clinic.js`: contact data, general dental-treatment information, FAQ content.
-- `src/App.jsx`: page sections, navigation, dialogs and business presentation.
-- `src/components/AppointmentForm.jsx`: form and request-review UI.
-- `src/components/TreatmentCard.jsx` and `TreatmentCard.css`: seven photo-backed, colour-coded front/back cards and keyboard/touch interactions.
-- `src/components/ClinicMedia.css`: supplied photo presentation, clinician text cards and full-size lightboxes.
-- `src/lib/appointments.js`: dates, India timezone, phone validation, time windows, WhatsApp message builder.
-- `src/styles.css`: local font declarations, color palette, desktop/mobile styles.
+- `src/data/clinic.ts`: contact data, structured opening hours (`openingHours`), review breakdown, general dental-treatment information, FAQ content.
+- `src/App.tsx`: page sections, navigation, dialogs, Lenis/GSAP motion, business presentation.
+- `src/components/AppointmentForm.tsx`: form and request-review UI.
+- `src/components/TreatmentCard.tsx`: seven photo-backed, colour-coded front/back cards. On hover-capable devices the cursor flips the card (250 ms delay) and leaving flips it back; click, touch and keyboard flips still work, and hover flips never steal focus.
+- `src/components/Modal.tsx`: accessible native-dialog shell used by photo, booking, service and privacy dialogs.
+- `src/lib/appointments.ts`: dates, India timezone, phone validation, time windows, WhatsApp message builder.
+- `src/lib/appointments.test.ts`: Vitest unit tests for the booking logic.
+- `src/index.css`: Tailwind v4 theme (colours, fonts, shadows), flip-card and marquee animation.
 - `index.html`: title, metadata and factual Dentist structured data. Keep contact/hours changes consistent with this file.
 
-Google rating totals are a static snapshot, not a live Google Places integration. They are deliberately not embedded in aggregate-rating structured data. Update the visible counts when the clinic provides a current snapshot.
+Google rating totals are a static snapshot, not a live Google Places integration. They are deliberately not embedded in aggregate-rating structured data. Update `clinic.reviewCount` / `clinic.reviewBreakdown` in `src/data/clinic.ts` — every visible count is rendered from that data.
 
 ## Design and assets
 
@@ -100,24 +101,35 @@ Google rating totals are a static snapshot, not a live Google Places integration
 - The reference informs the blue/white dental-care layout and booking-led structure. This implementation has original SARDA branding, copy and SVG elements; it does not reuse the reference clinic's logo, doctor photographs, credentials or patient videos.
 - `public/images/clinic/clinic-portrait.webp`: crop/WebP conversion of the supplied `download.jpg`. No facial retouching or identity assignment has been performed. A full-size version opens in a keyboard-accessible lightbox.
 - `public/images/clinic/clinic-exterior.webp`: crop/WebP conversion of the supplied `download-2.jpg`. The full photograph, including the clinic sign, is available in its lightbox.
-- Original supplied photographs are preserved in this workspace under `uploads/` and `design-source/client-photos/`.
-- `public/images/treatments/`: optimized versions of the generic treatment photographs used in the user-supplied reference. Sources: `https://www.kodgidentalclinic.com/images/implant.jpg`, `rootcanal.jpeg`, `braces.jpeg`, `whitening.jpg`, `extraction.jpg`, `cleaning.jpg`, `denture.jpg` (all under that same `/images/` directory). These are illustrative assets, not SARDA patient photographs or evidence of guaranteed outcomes. Source notes are saved in `design-source/photo-update-sources.json`.
-- The uploaded front/back screenshots guide the colour-coded card design. Flip controls work by click, touch and keyboard; inactive faces are inert, Escape flips back, and Learn More opens a treatment enquiry.
+- Original supplied photographs are preserved in `design-source/client-photos/`.
+- `public/images/treatments/`: all seven treatment images are photorealistic AI-generated illustrations (masters in `design-source/generated-treatments/`), converted to WebP. They are not SARDA patient photographs or evidence of guaranteed outcomes. Source notes are saved in `design-source/photo-update-sources.json`.
+- The uploaded front/back screenshots guide the colour-coded card design. Flip controls work by hover (mouse-capable devices), click, touch and keyboard; inactive faces are inert, Escape flips back, and Learn More opens a treatment enquiry.
 - Fixed claims such as eight shades of whitening, a 15-year lifespan, instant pain relief or exact recovery times have not been copied. The cards instead show informational care focuses, discussion topics and individual-assessment notes.
 - The footer distinguishes supplied clinic photographs from illustrative treatment photographs. Previous prototype stock/AI images are archived outside `public/` and are no longer rendered.
-- DM Sans and Playfair Display: locally hosted Google Fonts, SIL Open Font License. License files are in `public/fonts/`.
+- Manrope: bundled via `@fontsource/manrope` (SIL Open Font License). Playfair Display: locally hosted Google Font, SIL Open Font License. License files are in `public/fonts/`.
 - Icons: Lucide (ISC); original tooth/treatment/brand SVGs; Google/WhatsApp marks identify the linked services and do not imply affiliation.
 
 ## Checks
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Browser QA needs a Chromium download and a running dev server:
 
 ```sh
 npx playwright install chromium
 # On a minimal Linux image, also run: npx playwright install-deps chromium
 npm run dev
 # In another terminal:
-node .qa/validate.mjs
-node .qa/photo-update.mjs
+npm run qa
+npm run qa:photos
 ```
+
+QA reports are written next to the scripts in `.qa/` (repo-relative paths). CI runs lint, typecheck, unit tests and the build on every pull request (`.github/workflows/ci.yml`); the deploy workflow re-runs them before publishing to GitHub Pages.
 
 The base suite covers business details, treatment filters, enquiry preselection, form errors, Sunday hours, unsent WhatsApp drafts, FAQ behavior, privacy dialog, mobile navigation, overflow at six widths, browser runtime errors, and WCAG 2.1 AA rules checked by axe on desktop/mobile. The photo-update suite additionally covers the supplied photos, sign-transcribed clinician text, all seven flip controls, Escape/focus handling, filter reset, both full-size photo dialogs, all card backs on desktop/mobile, metric overflow at seven widths, and the absence of copied fixed-result guarantees. Third-party Google Maps iframe content is excluded from the accessibility scan. Automated checks do not constitute a complete manual accessibility certification.
 

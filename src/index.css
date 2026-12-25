@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-system, system-ui, -apple-system, sans-serif;
+
+  --color-ink: #082033;
+  --color-ink-2: #0c2f4d;
+  --color-ink-3: #123a5c;
+  --color-teal-deep: #0b7a6e;
+  --color-teal-bright: #14b8a6;
+  --color-mint: #e7f5f2;
+  --color-sky-soft: #eaf2fb;
+  --color-coral: #ff6a3d;
+  --color-cream: #fff9f1;
+  --color-sand: #f3f0e9;
+  --color-mist: #f6f8fa;
+
+  --shadow-card: 0 18px 45px -18px rgb(8 32 51 / 0.28);
+  --shadow-lift: 0 28px 60px -24px rgb(8 32 51 / 0.35);
+  --shadow-glow: 0 0 0 6px rgb(20 184 166 / 0.16), 0 18px 40px -16px rgb(11 122 110 / 0.45);
+
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-dot: pulse-dot 1.8s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.8); }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+/* Blinking caret for the hero's typewriter word */
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+.hero-caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.82em;
+  margin-left: 6px;
+  background: currentColor;
+  vertical-align: -0.08em;
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-caret {
+    display: none;
+  }
+}
+
+body {
+  @apply bg-mist font-sans text-ink antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #14b8a6;
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid #0b7a6e;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Treatment flip cards (3D) */
+.treatment-card {
+  perspective: 1600px;
+}
+
+.treatment-card-inner {
+  position: relative;
+  height: 100%;
+  min-height: 560px;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 0.68, 0.2, 1);
+}
+
+.treatment-card.is-flipped .treatment-card-inner {
+  transform: rotateY(180deg);
+}
+
+.treatment-front,
+.treatment-back {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.treatment-back {
+  transform: rotateY(180deg);
+}
+
+/* Header shadow state */
+.header-scrolled {
+  box-shadow: 0 12px 32px -18px rgb(8 32 51 / 0.35);
+}
+
+/* Thin, unobtrusive scrollbars for the page */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b9c9d8;
+  border-radius: 8px;
+  border: 2px solid #f6f8fa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .treatment-card-inner {
+    transition: none;
+  }
+}

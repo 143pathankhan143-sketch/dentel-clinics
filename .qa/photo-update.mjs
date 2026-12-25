@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+const qaDir = fileURLToPath(new URL('./', import.meta.url));
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -22,7 +24,7 @@ async function test(name, fn) {
   } catch (error) {
     results.push({ name, status: 'FAIL', error: error.message });
     console.error(`FAIL ${name}: ${error.message}`);
-    await page.screenshot({ path: `/home/user/workspace/.qa/photo-update-failure-${results.length}.png` }).catch(() => {});
+    await page.screenshot({ path: `${qaDir}photo-update-failure-${results.length}.png` }).catch(() => {});
     if (await page.getByRole('dialog').count()) await page.keyboard.press('Escape');
   }
 }
@@ -74,6 +76,15 @@ await test('Every card flips, hides inactive controls, supports Escape and resto
   }
 });
 
+await test('Hovering a card flips it and moving away flips it back', async () => {
+  const card = page.locator('[data-service-id="implants"]');
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  await page.waitForFunction(() => document.querySelector('[data-service-id="implants"]')?.classList.contains('is-flipped'), null, { timeout: 3000 });
+  await page.mouse.move(10, 10);
+  await page.waitForFunction(() => !document.querySelector('[data-service-id="implants"]')?.classList.contains('is-flipped'), null, { timeout: 3000 });
+});
+
 await test('Filtering resets flipped cards and preserves the correct treatment groups', async () => {
   await page.getByRole('button', { name: 'Explore Dental implants', exact: true }).click();
   await resetCards();
@@ -107,7 +118,7 @@ await test('All card backs pass automated WCAG checks on desktop and mobile', as
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
     const report = await new AxeBuilder({ page }).exclude('iframe').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    await fs.writeFile(`/home/user/workspace/.qa/accessibility-card-backs-${width}.json`, JSON.stringify(report.violations, null, 2));
+    await fs.writeFile(`${qaDir}accessibility-card-backs-${width}.json`, JSON.stringify(report.violations, null, 2));
     assert.equal(report.violations.length, 0, JSON.stringify(report.violations.map((violation) => ({ id: violation.id, targets: violation.nodes.map((node) => node.target) }))));
   }
 });
@@ -128,7 +139,7 @@ await test('No fixed clinical-result guarantees, missing local assets or runtime
   assert.deepEqual(assetErrors, []);
 });
 
-await fs.writeFile('/home/user/workspace/.qa/photo-update-results.json', JSON.stringify(results, null, 2));
+await fs.writeFile(`${qaDir}photo-update-results.json`, JSON.stringify(results, null, 2));
 await browser.close();
 const failures = results.filter((result) => result.status === 'FAIL');
 console.log(`\n${results.length - failures.length}/${results.length} photo-update checks passed.`);
