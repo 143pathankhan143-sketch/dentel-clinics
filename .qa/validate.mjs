@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+const qaDir = fileURLToPath(new URL('./', import.meta.url));
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { availableSlots, indiaClock, isSunday, normalisePhone, validateRequest } from '../src/lib/appointments.js';
@@ -149,7 +151,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.evaluate(() => window.scrollTo(0, 0));
     const report = await new AxeBuilder({ page }).exclude('iframe').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    await fs.writeFile(`/home/user/workspace/.qa/accessibility-${width}.json`, JSON.stringify(report.violations, null, 2));
+    await fs.writeFile(`${qaDir}accessibility-${width}.json`, JSON.stringify(report.violations, null, 2));
     if (report.violations.length) console.log(JSON.stringify(report.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => ({ target: n.target, failure: n.failureSummary })) })), null, 2));
     assert.equal(report.violations.length, 0, `${report.violations.length} accessibility violations (details in .qa/accessibility-${width}.json)`);
   });
@@ -171,7 +173,7 @@ await test('Dialog traps keyboard focus and returns it to the opener', async () 
 await test('Booking form and request-review dialog pass automated accessibility checks', async () => {
   await page.locator('.header-book').click();
   let report = await new AxeBuilder({ page }).exclude('iframe').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-  await fs.writeFile('/home/user/workspace/.qa/accessibility-booking.json', JSON.stringify(report.violations, null, 2));
+  await fs.writeFile(`${qaDir}accessibility-booking.json`, JSON.stringify(report.violations, null, 2));
   assert.equal(report.violations.length, 0, 'Booking accessibility: ' + report.violations.map((v) => v.id).join(', '));
   const dialog = page.getByRole('dialog');
   await dialog.locator('input[name="name"]').fill('Demo Patient');
@@ -180,13 +182,13 @@ await test('Booking form and request-review dialog pass automated accessibility 
   await dialog.locator('select[name="time"]').selectOption('morning');
   await dialog.getByRole('button', { name: 'Prepare appointment request' }).click();
   report = await new AxeBuilder({ page }).exclude('iframe').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-  await fs.writeFile('/home/user/workspace/.qa/accessibility-request-review.json', JSON.stringify(report.violations, null, 2));
+  await fs.writeFile(`${qaDir}accessibility-request-review.json`, JSON.stringify(report.violations, null, 2));
   assert.equal(report.violations.length, 0, 'Review accessibility: ' + report.violations.map((v) => v.id).join(', '));
   await page.keyboard.press('Escape');
 });
 
 await test('No uncaught browser runtime errors', () => assert.deepEqual(runtimeErrors, []));
-await fs.writeFile('/home/user/workspace/.qa/test-results.json', JSON.stringify(results, null, 2));
+await fs.writeFile(`${qaDir}test-results.json`, JSON.stringify(results, null, 2));
 await browser.close();
 const failed = results.filter((result) => result.status === 'FAIL');
 console.log(`\n${results.length - failed.length}/${results.length} checks passed.`);

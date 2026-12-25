@@ -1,3 +1,71 @@
+export interface Clinician {
+  name: string;
+  qualification: string;
+  focus: string;
+}
+
+export interface ServiceMetric {
+  value: string;
+  label: string;
+}
+
+export interface Service {
+  id: string;
+  number: string;
+  name: string;
+  category: string;
+  categoryLabel: string;
+  typeLabel: string;
+  theme: string;
+  emoji: string;
+  icon: string;
+  image: string;
+  imageWidth: number;
+  imageHeight: number;
+  imageAlt: string;
+  description: string;
+  backSummary: string;
+  metrics: ServiceMetric[];
+  tags: string[];
+  detail: string;
+  points: string[];
+}
+
+export interface Filter {
+  id: string;
+  label: string;
+}
+
+export interface Faq {
+  question: string;
+  answer: string;
+}
+
+/** Minutes after midnight (IST). Single source of truth for all opening hours. */
+export interface DayHours {
+  /** 0 = Sunday … 6 = Saturday */
+  days: number[];
+  opens: number;
+  closes: number;
+}
+
+export const openingHours: DayHours[] = [
+  { days: [1, 2, 3, 4, 5, 6], opens: 600, closes: 1260 }, // Mon–Sat 10:00 AM – 9:00 PM
+  { days: [0], opens: 600, closes: 840 }, // Sun 10:00 AM – 2:00 PM
+];
+
+export function hoursForDay(dayOfWeek: number): DayHours | undefined {
+  return openingHours.find((entry) => entry.days.includes(dayOfWeek));
+}
+
+export function formatMinutes(minutes: number): string {
+  const hour24 = Math.floor(minutes / 60);
+  const minute = minutes % 60;
+  const suffix = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return minute === 0 ? `${hour12} ${suffix}` : `${hour12}:${String(minute).padStart(2, '0')} ${suffix}`;
+}
+
 export const clinic = {
   name: 'SARDA DENTAL CARE',
   phone: '+91 70207 51388',
@@ -12,13 +80,21 @@ export const clinic = {
     weekday: '10:00 AM – 9:00 PM',
     sunday: '10:00 AM – 2:00 PM',
   },
+  /** Static Google snapshot — update all visible counts from this data only. */
+  reviewBreakdown: [
+    { stars: 5, count: 101 },
+    { stars: 4, count: 0 },
+    { stars: 3, count: 0 },
+    { stars: 2, count: 0 },
+    { stars: 1, count: 0 },
+  ],
   clinicians: [
     { name: 'Dr. Nishant Sarda', qualification: 'MDS (Gold Medal)', focus: 'Root canal & smile designing' },
     { name: 'Dr. Prerana Sarda', qualification: 'MDS', focus: 'Gum surgery & implants' },
-  ],
+  ] as Clinician[],
 };
 
-export const services = [
+export const services: Service[] = [
   {
     id: 'implants',
     number: '01',
@@ -30,7 +106,9 @@ export const services = [
     emoji: '🦷',
     icon: 'implant',
     image: './images/treatments/implants.webp',
-    imageAlt: 'Illustrative dental scan used to explain tooth replacement options',
+    imageWidth: 1100,
+    imageHeight: 727,
+    imageAlt: 'Illustrative photograph of a dental implant being placed in a jaw model',
     description: 'A missing tooth needn’t be the end of your smile story. Explore implant-supported tooth replacement, with an assessment of your bone, gums and long-term care needs.',
     backSummary: 'Explore replacement options for missing teeth, with an individual assessment of your bone and gum health.',
     metrics: [{ value: 'Replace', label: 'Missing teeth' }, { value: 'Planned', label: 'In stages' }, { value: 'Guided', label: 'Aftercare' }],
@@ -49,6 +127,8 @@ export const services = [
     emoji: '🔬',
     icon: 'root',
     image: './images/treatments/root-canal.webp',
+    imageWidth: 1100,
+    imageHeight: 727,
     imageAlt: 'Illustrative close-up of instruments used during root canal treatment',
     description: 'Tooth pain deserves a thoughtful next step. Root canal treatment removes infected or inflamed tissue inside a tooth, with restoration and aftercare planned around your needs.',
     backSummary: 'Understand how an affected tooth may be treated and restored. The number of visits depends on your assessment.',
@@ -68,6 +148,8 @@ export const services = [
     emoji: '😁',
     icon: 'braces',
     image: './images/treatments/alignment.webp',
+    imageWidth: 1100,
+    imageHeight: 727,
     imageAlt: 'Illustrative close-up of braces on teeth',
     description: 'A more balanced smile begins with the right advice. Learn about braces and aligners for teeth alignment and bite concerns, with options and timelines tailored to an individual assessment.',
     backSummary: 'Explore teeth alignment and bite correction. An assessment helps determine which options may suit your smile.',
@@ -87,7 +169,9 @@ export const services = [
     emoji: '✨',
     icon: 'whitening',
     image: './images/treatments/whitening.webp',
-    imageAlt: 'Illustrative comparison of tooth shades, not a guaranteed treatment result',
+    imageWidth: 1100,
+    imageHeight: 691,
+    imageAlt: 'Illustrative close-up of a bright, healthy smile',
     description: 'A brighter-looking smile starts with a healthy foundation. Professional whitening may lighten some types of staining; your dentist will discuss suitability, sensitivity and realistic expectations.',
     backSummary: 'Discuss professional whitening options for tooth discolouration. Results vary with your teeth and the type of staining.',
     metrics: [{ value: 'Brighten', label: 'Your smile' }, { value: 'Assessed', label: 'Suitability' }, { value: 'Varies', label: 'Results' }],
@@ -106,6 +190,8 @@ export const services = [
     emoji: '🩺',
     icon: 'extraction',
     image: './images/treatments/extraction.webp',
+    imageWidth: 1100,
+    imageHeight: 727,
     imageAlt: 'Illustrative photograph of dental instruments during a procedure',
     description: 'When a tooth cannot be retained, an assessment can help you understand the next step. Discuss the procedure, comfort measures, replacement options and the aftercare appropriate for you.',
     backSummary: 'Understand when removing a tooth may be recommended, which alternatives exist, and how to look after the area afterwards.',
@@ -125,6 +211,8 @@ export const services = [
     emoji: '🧼',
     icon: 'cleaning',
     image: './images/treatments/cleaning.webp',
+    imageWidth: 1100,
+    imageHeight: 614,
     imageAlt: 'Illustrative photograph of a patient receiving professional dental care',
     description: 'Give your teeth and gums a fresh start. Professional teeth cleaning helps manage plaque and hardened deposits, alongside everyday brushing, flossing and advice about gum health.',
     backSummary: 'Explore professional cleaning and oral-hygiene guidance. Your dentist can recommend an individual recall interval.',
@@ -144,6 +232,8 @@ export const services = [
     emoji: '🦷',
     icon: 'dentures',
     image: './images/treatments/dentures.webp',
+    imageWidth: 1100,
+    imageHeight: 727,
     imageAlt: 'Illustrative photograph of a denture used to explain missing-tooth replacement',
     description: 'Missing teeth can affect both comfort and confidence. Learn about complete, partial and implant-supported denture options, with fit, maintenance and suitability discussed at your consultation.',
     backSummary: 'Explore complete, partial and implant-supported options for replacing missing teeth, with fit and care planned around you.',
@@ -154,14 +244,14 @@ export const services = [
   },
 ];
 
-export const filters = [
+export const filters: Filter[] = [
   { id: 'all', label: 'All treatments' },
   { id: 'everyday', label: 'Everyday care' },
   { id: 'restore', label: 'Restore & repair' },
   { id: 'smile', label: 'Smile care' },
 ];
 
-export const faqs = [
+export const faqs: Faq[] = [
   {
     question: 'How can I book an appointment?',
     answer: 'Call us on +91 70207 51388, or fill in the appointment request form on this website. The form prepares a WhatsApp message for you to send to the clinic. Your appointment is confirmed only when the clinic responds and agrees on a time.',
